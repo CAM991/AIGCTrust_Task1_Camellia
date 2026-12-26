@@ -24,6 +24,8 @@ H1 = ParagraphStyle("H1x", parent=styles["Heading1"], spaceBefore=14, spaceAfter
 H2 = ParagraphStyle("H2x", parent=styles["Heading2"], spaceBefore=10, spaceAfter=4)
 BODY = ParagraphStyle("Bodyx", parent=styles["BodyText"], fontSize=9.5, leading=13)
 MONO = ParagraphStyle("Monox", parent=styles["Code"], fontSize=8, leading=10.5)
+URL = ParagraphStyle("Urlx", parent=styles["Code"], fontSize=6.6, leading=9,
+                     splitLongWords=1, wordWrap="CJK")
 
 
 def p(text):
@@ -130,7 +132,7 @@ def build():
         ("Co-occurrence network", "net_density, net_clust, net_assort, net_deg_exp",
          "topology of the word co-occurrence graph (window 2, top-200 words)"),
     ]
-    t = Table(feat_rows, colWidths=[4.2 * cm, 8.6 * cm, 4.4 * cm])
+    t = Table(feat_rows, colWidths=[4.0 * cm, 8.7 * cm, 4.3 * cm])
     t.setStyle(TableStyle([
         ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
         ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
@@ -256,8 +258,13 @@ def build():
     story.append(p(
         "The official datasets (<font face='Courier'>train.json</font>, "
         "<font face='Courier'>testp1.json</font>, <font face='Courier'>testp2.json</font>) are "
-        "linked from the competition page, not redistributed; place them next to the repository "
-        "or adjust paths in <font face='Courier'>src/predict.py</font>/<font face='Courier'>src/extract.py</font>."))
+        "linked from the task's GitHub Releases, not redistributed:"))
+    for line in (
+        "https://github.com/NLP2CT/COLING-2027-Workshop-AIGCTrustDetect/releases/download/task1-training-v1/train.json",
+        "https://github.com/NLP2CT/COLING-2027-Workshop-AIGCTrustDetect/releases/download/task1-phase1-v1/testp1.json",
+        "https://github.com/NLP2CT/COLING-2027-Workshop-AIGCTrustDetect/releases/download/task1-phase2-v1/testp2.json",
+    ):
+        story.append(Paragraph(line, URL))
 
     story.append(Paragraph("8&nbsp;&nbsp;Compliance statement", H1))
     story.append(p(

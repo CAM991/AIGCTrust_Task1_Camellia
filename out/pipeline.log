@@ -1,0 +1,85 @@
+=== ANALYZE ===
+loaded 57600 rows ([19200 19200 19200] per class)
+
+feature            d(H-L)   d(H-R)   d(L-R)  JS(H,L)  JS(H,R)  JS(L,R)  HLT pos
+n_chars            -0.022    0.283    0.282    0.041    0.028    0.035  0.50
+n_tokens            0.240    0.295    0.033    0.041    0.029    0.019  0.90
+mean_word_len      -0.895   -0.053    0.853    0.164    0.008    0.144  0.06
+punct_ratio         0.403   -0.156   -0.576    0.115    0.023    0.190  0.21
+sent_len_mean      -0.035    0.179    0.307    0.101    0.015    0.099  0.37
+sent_len_cv         1.459    0.192   -1.242    0.388    0.015    0.285  0.13
+sent_len_burst      1.727    0.227   -1.433    0.415    0.019    0.314  0.14
+words_per_sent      0.148    0.182    0.082    0.065    0.012    0.108  0.69
+zlib_ratio         -0.194   -0.376   -0.189    0.017    0.058    0.034  0.67
+lz_complexity       0.055    0.285    0.203    0.050    0.039    0.043  0.58
+H_char             -0.085   -0.172   -0.073    0.047    0.024    0.044  0.70
+H_char2             0.054   -0.050   -0.101    0.160    0.019    0.219  0.33
+H_bigram           -0.107   -0.225   -0.104    0.041    0.040    0.043  0.68
+hurst_char          0.753   -0.053   -0.775    0.102    0.007    0.111  0.06
+H_word             -0.074   -0.025    0.049    0.041    0.006    0.029  0.34
+H_word2             0.037    0.140    0.084    0.070    0.007    0.094  0.63
+simpson             0.149    0.083   -0.074    0.087    0.010    0.094  0.53
+hapax_ratio        -0.801   -0.369    0.448    0.166    0.048    0.055  0.45
+zipf_head          -0.739   -0.337    0.415    0.106    0.037    0.041  0.45
+heaps_exp          -0.324   -0.123    0.174    0.064    0.006    0.042  0.41
+mattr              -0.616   -0.102    0.488    0.191    0.021    0.109  0.17
+hurst_word          0.781    0.173   -0.592    0.113    0.012    0.073  0.23
+mf_width            0.001   -0.018   -0.024    0.010    0.003    0.008  0.43
+burst_rare          0.691    0.202   -0.489    0.127    0.021    0.073  0.29
+mem_rare            0.199    0.001   -0.195    0.063    0.005    0.056  0.01
+H_bigram_word      -0.531   -0.010    0.453    0.060    0.006    0.055  0.02
+net_density        -0.109    0.074    0.162    0.028    0.025    0.016  0.31
+net_clust          -0.001   -0.103   -0.097    0.032    0.012    0.034  0.52
+net_assort          0.070    0.189    0.123    0.034    0.024    0.038  0.61
+net_deg_exp        -0.268   -0.207    0.061    0.026    0.013    0.013  0.77
+
+PCA explained variance: [0.34618645 0.16140749]
+
+wrote out/feature_report.csv and figures/
+PCA2 centroid HLT position ratio (0=HWT, 1=LGT): 0.337
+=== TRAIN ===
+confusion (rows=true):
+ [[14564   789  3847]
+ [  539 17010  1651]
+ [ 4324  2263 12613]]
+  HLT->LGT confusion: 2263 (11.79%) | LGT->HLT: 1651 (8.60%)
+
+LogisticRegression: acc=0.6050 macro-F1=0.5966 per-class=[0.5677 0.7568 0.4653]
+confusion:
+ [[10465  2769  5966]
+ [  696 15993  2511]
+ [ 6505  4303  8392]]
+
+top-15 permutation importances:
+  punct_ratio       0.1288
+  mean_word_len     0.1093
+  mattr             0.0920
+  H_bigram          0.0843
+  H_char2           0.0718
+  n_chars           0.0691
+  zlib_ratio        0.0593
+  hapax_ratio       0.0559
+  sent_len_burst    0.0538
+  H_char            0.0489
+  H_bigram_word     0.0455
+  words_per_sent    0.0374
+  sent_len_cv       0.0353
+  net_clust         0.0290
+  zipf_head         0.0275
+
+wrote out/cv_results.json
+=== PREDICT ===
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+train features: (57600, 31), classes: [19200 19200 19200]
+models fitted in 25s
+test features: (1000, 31) in 437s
+HGBT vs LogReg agreement: 0.580
+wrote /Users/orangebright/Documents/Qoder/2026-12-26/f29d079a/cas-text/out/prediction_gbm_p2.json (1000 entries)
+wrote /Users/orangebright/Documents/Qoder/2026-12-26/f29d079a/cas-text/out/prediction_lr_p2.json (1000 entries)
+wrote /Users/orangebright/Documents/Qoder/2026-12-26/f29d079a/cas-text/out/prediction_p2.json (1000 entries)
+wrote /Users/orangebright/Documents/Qoder/2026-12-26/f29d079a/cas-text/prediction.json
+=== REPORT ===
+    pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm,
+                                ^^
+UnboundLocalError: cannot access local variable 'cm' where it is not associated with a value

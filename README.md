@@ -26,6 +26,16 @@ technical_report.pdf   # method, training, inference, reproduction
 github_url.txt         # URL of this repository
 ```
 
+## Official datasets
+
+Download the official datasets from the task's GitHub Releases (do not redistribute):
+
+- `train.json` — https://github.com/NLP2CT/COLING-2027-Workshop-AIGCTrustDetect/releases/download/task1-training-v1/train.json
+- `testp1.json` — https://github.com/NLP2CT/COLING-2027-Workshop-AIGCTrustDetect/releases/download/task1-phase1-v1/testp1.json
+- `testp2.json` — https://github.com/NLP2CT/COLING-2027-Workshop-AIGCTrustDetect/releases/download/task1-phase2-v1/testp2.json
+
+Place them next to the repository or adjust paths in `src/predict.py` / `src/extract.py`.
+
 ## Setup
 
 ```bash
