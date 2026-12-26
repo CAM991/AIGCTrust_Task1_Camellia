@@ -77,10 +77,13 @@ def build():
         "features with group-aware cross-validation separates the three classes with "
         f"{cv.get('histgbdt', {}).get('acc', float('nan')):.3f} accuracy "
         f"(macro-F1 {cv.get('histgbdt', {}).get('macro_f1', float('nan')):.3f}). "
-        "A central finding is that LLM-refined text (HLT) occupies an intermediate position "
-        "between HWT and LGT in most complexity dimensions, retaining human-like long-range "
-        "structure while adopting LLM-like local regularisation. All models use only the "
-        "official training data; inference is strictly per-text."))
+        "A central finding is that, on the features with the largest HWT-vs-LGT effect sizes, "
+        "LLM-refined text (HLT) lies much closer to HWT than to LGT (median position ratio 0.22; "
+        "12 of 14 features closer to HWT): it retains human-like long-range correlations and "
+        "sentence-length burstiness, with only weak displacement toward LGT. An ablation shows "
+        "that the 12 CAS-family features add +0.5 pp macro-F1 over 19 non-CAS stylistic "
+        "features, so the predictive signal is dominated by simple local statistics. "
+        "All models use only the official training data; inference is strictly per-text."))
 
     story.append(Paragraph("1&nbsp;&nbsp;Introduction and CAS framing", H1))
     story.append(p(
@@ -88,7 +91,7 @@ def build():
         "word level interact over multiple scales to produce power-law word-frequency "
         "distributions (Zipf), persistent long-range correlations (Hurst exponents above 0.5 "
         "via detrended fluctuation analysis, DFA), multifractal scaling, and bursty temporal "
-        "structure. These signatures are the fingerprints of a system poised near criticality. "
+        "structure. These signatures are characteristic of a system poised near criticality. "
         "LLMs approximate the generative process by maximising conditional likelihood, which "
         "empirically regularises local statistics and attenuates long-range structure. "
         "LLM-refined human text is therefore a controlled perturbation of a natural system: "
@@ -132,7 +135,17 @@ def build():
         ("Co-occurrence network", "net_density, net_clust, net_assort, net_deg_exp",
          "topology of the word co-occurrence graph (window 2, top-200 words)"),
     ]
-    t = Table(feat_rows, colWidths=[4.0 * cm, 8.7 * cm, 4.3 * cm])
+    cell_style = ParagraphStyle("Cellx", parent=BODY, fontSize=7.2, leading=8.8)
+    feat_cells = []
+    for ri, row in enumerate(feat_rows):
+        cells = []
+        for c in row:
+            txt = c.replace("&", "&amp;")
+            if ri == 0:
+                txt = f"<b>{txt}</b>"
+            cells.append(Paragraph(txt, cell_style))
+        feat_cells.append(cells)
+    t = Table(feat_cells, colWidths=[4.0 * cm, 8.7 * cm, 4.3 * cm])
     t.setStyle(TableStyle([
         ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
         ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
@@ -159,9 +172,12 @@ def build():
 
     story.append(Paragraph("4&nbsp;&nbsp;Training protocol", H1))
     story.append(p(
-        "Models are trained on the 31 features (NaN imputed with per-column training-set "
-        "medians; all imputation and standardisation statistics are training-only). "
-        "Evaluation uses 5-fold <b>GroupKFold</b> on <font face='Courier'>group_id</font> "
+        "Models are trained on the 31 features; NaNs are imputed with per-column medians "
+        "computed on the official training set only (in cross-validation the same medians "
+        "are reused across folds; missingness is below 2% for all features except zipf_tail, "
+        "32.3%). Features are used as-is (no standardisation; LogisticRegression is fit on "
+        "raw values). Evaluation uses 5-fold <b>GroupKFold</b> on "
+        "<font face='Courier'>group_id</font> "
         "(each triplet stays in one fold). Two learners are trained: "
         "a <b>HistGradientBoostingClassifier</b> (max_iter=300, lr=0.08, max_leaf_nodes=31, "
         "L2=1.0) and an L2-regularised <b>LogisticRegression</b> (C=1.0) as an interpretable "
@@ -205,18 +221,59 @@ def build():
             ]))
             story.append(cmt)
 
+    abl = load_json("ablation.json") or {}
+    if abl:
+        story.append(Paragraph("4.1&nbsp;&nbsp;Ablation: what do the CAS families add?", H2))
+        label_map = [
+            ("length_style_only", "Length & style only"),
+            ("non_cas_base", "Non-CAS base (length/style + entropy + diversity)"),
+            ("cas_only", "CAS families only (scaling + long-range + network)"),
+            ("base_plus_scaling", "Non-CAS base + scaling laws"),
+            ("base_plus_long_range", "Non-CAS base + long-range / multifractal"),
+            ("base_plus_network", "Non-CAS base + co-occurrence network"),
+            ("full_battery", "Full battery"),
+        ]
+        arows = [("Feature set", "#", "Accuracy", "Macro-F1")]
+        for key, label in label_map:
+            v = abl.get(key)
+            if v:
+                arows.append((label, str(v["n_features"]), f"{v['acc']:.4f}", f"{v['macro_f1']:.4f}"))
+        at = Table(arows, colWidths=[8.6 * cm, 1.2 * cm, 3.0 * cm, 3.0 * cm])
+        at.setStyle(TableStyle([
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 7.6),
+            ("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.Color(0.9, 0.92, 0.97)),
+        ]))
+        story.append(at)
+        story.append(Spacer(1, 4))
+        story.append(p(
+            "Same HistGBDT and GroupKFold protocol on feature subsets. The 19 non-CAS features "
+            "already reach 0.7617 accuracy / 0.7602 macro-F1; the 12 CAS-family features alone "
+            "reach 0.5919 / 0.5862. Adding the CAS families to the non-CAS base lifts the full "
+            "battery to 0.7671 / 0.7656 (+0.54 pp macro-F1): scaling +0.20 pp, long-range "
+            "+0.25 pp, network +0.14 pp. The CAS increment is real but modest (comparable to "
+            "one standard error of a 57.6k-sample accuracy estimate, ~0.18 pp); the predictive "
+            "signal is dominated by simple local statistics, and the CAS features contribute "
+            "mainly interpretation."))
+
     story.append(Paragraph("5&nbsp;&nbsp;Findings: where does HLT sit?", H1))
     story.append(p(
         "We summarise each feature's pairwise separation with Cohen's d (standardised mean "
         "difference) and Jensen-Shannon divergence between class distributions, and define the "
         "<i>HLT position ratio</i> p = |d(HWT,HLT)| / (|d(HWT,HLT)| + |d(LGT,HLT)|): p&lt;0.5 means "
-        "HLT is closer to HWT, p&gt;0.5 closer to LGT. Across the battery, HLT occupies a "
-        "systematically intermediate position, but the displacement is asymmetric: LLM editing "
-        "mostly regularises local statistics (word entropy, burstiness, network topology move "
-        "toward LGT) while human long-range correlations (Hurst exponents) and multifractal "
-        "richness are largely preserved. The strongest HWT-vs-LGT discriminators are typically "
-        "burstiness/memory of rare words, Zipf head exponent, word-level entropy, and network "
-        "clustering."))
+        "HLT is closer to HWT, p&gt;0.5 closer to LGT (p is unstable when |d(HWT,LGT)| is near "
+        "zero). The strongest HWT-vs-LGT discriminators by |d| are sentence-length burstiness "
+        "(sent_len_burst, d=+1.73), sentence-length CV (+1.46), mean word length (-0.90), hapax "
+        "ratio (-0.80), the DFA Hurst exponents of word-rank and character series (+0.78, +0.75), "
+        "Zipf head exponent (-0.74), rare-word burstiness (+0.69), MATTR (-0.62) and word-bigram "
+        "entropy (-0.53). Across the 14 features with |d(HWT,LGT)|&gt;0.2, HLT lies closer to "
+        "HWT in 12 cases (median p=0.22): e.g. hurst_char p=0.06, sent_len_cv p=0.13, "
+        "sent_len_burst p=0.14 &mdash; the human long-range correlations and bursty sentence "
+        "structure are largely retained. Displacement toward LGT is present but small: among "
+        "the strong-effect features only n_tokens (p=0.90) and net_deg_exp (p=0.77) exceed "
+        "p=0.5, both with |d(HWT,HLT)|&lt;0.30. mf_width carries essentially no signal "
+        "(|d|&lt;=0.03 for all pairs) and zipf_tail is missing for 32.3% of texts."))
     fig = img("top_features_boxplot.png", width=16.5 * cm)
     if fig:
         story.append(Spacer(1, 4))
@@ -234,9 +291,10 @@ def build():
     story.append(p(
         "Inference is strictly one-text-per-prediction: each test record's text is tokenised and "
         "the same 31 features are computed independently, NaN values are imputed with "
-        "training-set medians, and labels are predicted with the fitted models. We average the "
-        "probability vote of HistGBDT and LogisticRegression predictions (agreement "
-        f"{ts.get('gbm_lr_agreement', float('nan')):.3f} on the test file; ties resolved to HistGBDT). "
+        "training-set medians, and labels are predicted with the fitted models. Final labels "
+        "are the HistGBDT predictions; LogisticRegression is retained only as an interpretable "
+        f"baseline (the two models agree on {ts.get('gbm_lr_agreement', float('nan')):.3f} of "
+        "the test records). "
         "No test-set statistics, no cross-text inputs, and no external information are used. "
         f"Label counts in the final submission: {ts.get('label_counts', {})}. "
         "The output <font face='Courier'>prediction.json</font> is a UTF-8 JSON array with one "
@@ -251,6 +309,7 @@ def build():
         "python src/extract.py --workers 8&nbsp;&nbsp;&nbsp;# train.json -> out/features.csv (~90 min, 8 cores)",
         "python src/analyze.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# feature report + figures",
         "python src/train_model.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# GroupKFold CV -> out/cv_results.json",
+        "python src/ablate.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# feature-family ablation -> out/ablation.json",
         "python src/predict.py --test testp2.json&nbsp;&nbsp;# -> prediction.json",
         "python src/make_report.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# -> technical_report.pdf",
     ):
@@ -276,6 +335,18 @@ def build():
         "features are defined exclusively on the official training set and verified by "
         "group-aware cross-validation; (v) no LLM APIs, web search or retrieval were used at "
         "training or inference time."))
+
+    story.append(Paragraph("9&nbsp;&nbsp;Limitations", H1))
+    story.append(p(
+        "The headline CV estimate comes from a single 5-fold GroupKFold split (no repeated "
+        "splits, no per-fold confidence intervals). The imputation medians were computed once "
+        "on the full training set and shared across CV folds rather than refit per fold; "
+        "missingness is below 2% for all features except zipf_tail (32.3%, near-zero "
+        "importance). The corpus is multilingual, but per-language analysis is not possible "
+        "because test records carry no language tags. The training design is class-balanced "
+        "(1:1:1) whereas the predicted test distribution is 391/382/227; a genuine prior shift "
+        "could reduce macro-F1. mf_width shows no class separation (|d|&lt;=0.03) and the HLT "
+        "position ratio is unstable when |d(HWT,LGT)| is near zero."))
 
     doc.build(story)
     print(f"wrote {os.path.join(ROOT, 'technical_report.pdf')}")

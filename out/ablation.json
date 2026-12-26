@@ -1,0 +1,9 @@
+{
+  "length_style_only": {"n_features": 8, "acc": 0.6844, "macro_f1": 0.6832},
+  "non_cas_base": {"n_features": 19, "acc": 0.7617, "macro_f1": 0.7602},
+  "cas_only": {"n_features": 12, "acc": 0.5919, "macro_f1": 0.5862},
+  "base_plus_scaling": {"n_features": 22, "acc": 0.7637, "macro_f1": 0.7621},
+  "base_plus_long_range": {"n_features": 24, "acc": 0.7642, "macro_f1": 0.7627},
+  "base_plus_network": {"n_features": 23, "acc": 0.7631, "macro_f1": 0.7615},
+  "full_battery": {"n_features": 31, "acc": 0.7671, "macro_f1": 0.7656}
+}

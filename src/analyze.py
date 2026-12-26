@@ -120,8 +120,9 @@ def main():
         ax.scatter(*cent[c], s=220, marker="*", c=colors[c], edgecolor="k", zorder=5)
     dHL = np.linalg.norm(cent[0] - cent[1]); dHR = np.linalg.norm(cent[0] - cent[2]); dLR = np.linalg.norm(cent[1] - cent[2])
     pos = dHR / (dHR + dLR)
-    ax.set_title(f"PCA of CAS features | d(H,L)={dHL:.2f} d(H,R)={dHR:.2f} d(L,R)={dLR:.2f} "
-                 f"| HLT position ratio={pos:.2f}")
+    ax.set_title(f"PCA of CAS features (standardised)\n"
+                 f"d(H,L)={dHL:.2f} d(H,R)={dHR:.2f} d(L,R)={dLR:.2f} | HLT position ratio={pos:.2f}",
+                 fontsize=9)
     ax.legend(markerscale=3)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "pca_scatter.png"), dpi=150)
